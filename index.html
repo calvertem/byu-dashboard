@@ -7,55 +7,66 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 
-/* Layout: player picker on top, half court on the left, zone table on the right; stacks on phones. */
+/* Layout: navy page in BYU blues. Hero, a row of player cards, then the white court card and stat card side by side; stacks on phones.
+   One deliberate look (navy page, white cards) in every theme. */
 :root{
-  --bg:#f3f5f8; --surface:#ffffff; --line:#d9dfe8; --fg:#13213a; --muted:#5a6780; --faint:#8a95a8;
-  --accent:#0d3b78; --accent-soft:#e3ebf6;
-  --wood:#f6efe3; --court-line:#8a7a62;
-  --hot:#5fb86a; --avg:#f2cf4a; --cold:#e0655a; --none:#e3e6ea;
+  color-scheme:light;
+  --navy:#002e5d; --navy-deep:#001a38; --royal:#0062b8; --sky:#9cc8ff; --white:#ffffff;
+  --on-navy:#ffffff; --on-navy-muted:#c3d4ea; --on-navy-faint:#8ea6c6; --glass:rgba(255,255,255,.07); --glass-line:rgba(255,255,255,.16);
+  --surface:#ffffff; --line:#d9e1ec; --fg:#0f2340; --muted:#55657d; --faint:#8a97ab;
+  --wood:#efe8dc; --court-line:#8a7a62;
+  --hot:#7aad88; --avg:#e2c878; --cold:#cd7f73; --none:#dfe4ec;
   --hot-ink:#1d6b2a; --cold-ink:#a8352b; --avg-ink:#7a5d00;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1522; --surface:#151f30; --line:#26344b; --fg:#e6ebf3; --muted:#9aa7bd; --faint:#6f7d94;
-  --accent:#8db4ea; --accent-soft:#1b2a42; --wood:#2a2620; --court-line:#b9a888;
-  --hot:#3f9a4b; --avg:#c9a72c; --cold:#c4534a; --none:#2c3646;
-  --hot-ink:#7fd08a; --cold-ink:#f08a80; --avg-ink:#e8c95a; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e1522; --surface:#151f30; --line:#26344b; --fg:#e6ebf3; --muted:#9aa7bd; --faint:#6f7d94;
-  --accent:#8db4ea; --accent-soft:#1b2a42; --wood:#2a2620; --court-line:#b9a888;
-  --hot:#3f9a4b; --avg:#c9a72c; --cold:#c4534a; --none:#2c3646;
-  --hot-ink:#7fd08a; --cold-ink:#f08a80; --avg-ink:#e8c95a; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
-.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+html{background:var(--navy-deep)}
+body{background:linear-gradient(180deg,var(--navy) 0,var(--navy) 380px,var(--navy-deep) 900px,var(--navy-deep) 100%);color:var(--on-navy);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px;min-height:100%}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
 .num{font-variant-numeric:tabular-nums}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.05}
-h1{font-size:clamp(34px,6vw,52px)}
-h2{font-size:30px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1}
+h1{font-size:clamp(40px,7vw,72px);font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+h1 span{color:var(--sky)}
+h2{font-size:32px}
 p{margin:0;max-width:70ch}
-.lede{color:var(--muted);font-size:17px}
-header{display:flex;flex-direction:column;gap:10px}
-.picker{display:flex;flex-wrap:wrap;gap:8px}
-.picker button{font:600 15px/1 var(--body);padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.picker button small{font:500 11px var(--mono);color:var(--muted)}
-.picker .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
-.picker button:hover{border-color:var(--accent)}
-.picker button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-.picker button[aria-pressed="true"] small{color:var(--surface);opacity:.8}
-.picker button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-direction:column;gap:12px;padding-top:34px;position:relative}
+header::after{content:"";display:block;height:4px;width:96px;background:var(--white);border-radius:2px;margin-top:6px}
+.lede{color:var(--on-navy-muted);font-size:17px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);color:var(--on-navy);text-align:center;transition:background .15s,transform .15s,border-color .15s}
+.pc:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.pc:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pc .ph{position:relative;width:68px;height:68px}
+.pc .ph img,.pc .ph .ini{width:68px;height:68px;border-radius:50%;display:block;border:3px solid rgba(255,255,255,.85);background:var(--royal);object-fit:cover}
+.pc .ph .ini{display:grid;place-items:center;font:700 24px var(--display);color:var(--white)}
+.pc .no{position:absolute;right:-6px;bottom:-4px;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--royal);color:var(--white);font:800 16px/28px var(--display);border:2px solid var(--navy);text-align:center}
+.pc b{font:700 19px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.pc small{font:500 11px var(--mono);color:var(--on-navy-faint)}
+.pc[aria-pressed="true"]{background:var(--white);border-color:var(--white);color:var(--navy)}
+.pc[aria-pressed="true"] small{color:var(--muted)}
+.pc[aria-pressed="true"] .ph img,.pc[aria-pressed="true"] .ph .ini{border-color:var(--royal)}
+.pc[aria-pressed="true"] .no{border-color:var(--white)}
+@media (max-width:560px){
+  .picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .pc{padding:8px 2px 8px;gap:4px;border-radius:10px}
+  .pc .ph,.pc .ph img,.pc .ph .ini{width:46px;height:46px}
+  .pc .ph .ini{font-size:17px}
+  .pc .no{min-width:22px;height:22px;font-size:13px;line-height:20px;right:-6px;bottom:-3px}
+  .pc b{font-size:14px}
+  .pc small{display:none}
+}
 .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);color:var(--fg);border-radius:12px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,10,30,.35)}
 .court svg{display:block;width:100%;height:auto}
 .court .zone{stroke:var(--surface);stroke-width:2;cursor:default;transition:opacity .15s}
 .court .zone:hover{opacity:.8}
@@ -64,10 +75,15 @@ header{display:flex;flex-direction:column;gap:10px}
 .court .zs{fill:var(--fg);font-family:var(--mono);text-anchor:middle;pointer-events:none;opacity:.85}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
-.who h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:2px solid var(--fg);padding-top:10px}
+.who .top{display:flex;gap:14px;align-items:center}
+.who .top img,.who .top .ini{width:58px;height:58px;border-radius:50%;border:3px solid var(--royal);object-fit:cover;background:var(--royal);flex:none}
+.who .top .ini{display:grid;place-items:center;font:700 22px var(--display);color:var(--white)}
+.who .top .eyebrow{color:var(--royal)}
+.who h2{color:var(--navy)}
+.who h2 em{font-style:normal;color:var(--royal);margin-right:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:3px solid var(--navy);padding-top:10px}
 .stats div{display:flex;flex-direction:column}
-.stats b{font-family:var(--display);font-size:26px;font-weight:600;line-height:1}
+.stats b{font-family:var(--display);font-size:28px;font-weight:700;line-height:1;color:var(--navy)}
 .stats span{font-size:12px;color:var(--muted)}
 .callouts{display:flex;flex-direction:column;gap:6px;font-size:15px}
 .callouts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
@@ -77,17 +93,27 @@ header{display:flex;flex-direction:column;gap:10px}
 table{border-collapse:collapse;width:100%;font-size:14px;min-width:420px}
 th,td{padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
-thead th{border-bottom:2px solid var(--fg);font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+thead th{border-bottom:2px solid var(--navy);font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
 tbody tr{border-bottom:1px solid var(--line)}
 tbody tr:last-child{border-bottom:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
 .d-hot{color:var(--hot-ink);font-weight:700}.d-cold{color:var(--cold-ink);font-weight:700}.d-avg{color:var(--avg-ink);font-weight:600}.d-none{color:var(--faint)}
-.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:4px;max-width:240px;z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:var(--white);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:250px;z-index:2}
 .court{position:relative}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;font-size:15px;color:var(--muted)}
-.notes h3{font-size:20px;color:var(--fg);margin-bottom:4px}
-footer{font-size:13px;color:var(--faint);border-top:1px solid var(--line);padding-top:14px}
-@media (prefers-reduced-motion:reduce){.court .zone{transition:none}}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;font-size:15px;color:var(--on-navy-muted);border-top:1px solid var(--glass-line);padding-top:22px}
+.notes h3{font-size:21px;color:var(--on-navy);margin-bottom:6px}
+footer{font-size:13px;color:var(--on-navy-faint)}
+.notes table.key{min-width:0;width:100%;font-size:14px;margin-top:4px}
+.key th,.key td{padding:7px 4px;text-align:left;white-space:nowrap}
+.key thead th{border-bottom:1px solid var(--glass-line);color:var(--on-navy-faint);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.key tbody tr{border-bottom:1px solid var(--glass-line)}
+.key tbody th{color:var(--on-navy);font-weight:600;white-space:normal}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.chip.hot{background:var(--hot)}.chip.avg{background:var(--avg)}.chip.cold{background:var(--cold)}.chip.none{background:var(--none)}
+.keynote{margin-top:10px;font-size:14px}
+.key .r{text-align:right}
+.key td{color:var(--on-navy)}
+@media (prefers-reduced-motion:reduce){.court .zone,.pc{transition:none}.pc:hover{transform:none}}
 </style>
 
 </head>
@@ -95,8 +121,8 @@ footer{font-size:13px;color:var(--faint);border-top:1px solid var(--line);paddin
 <div class="wrap">
   <header>
     <div class="eyebrow">BYU Women's Basketball · 2025–26 · 38 games · 2,330 shots</div>
-    <h1>Where each player scores best</h1>
-    <p class="lede">Pick a player to see her shooting by zone. Each zone is compared with BYU's team average from that spot: green is better than the team, yellow is about the same, red is worse.</p>
+    <h1>Shot zones <span>by player</span></h1>
+    <p class="lede">Pick a player to see where she scores. Each zone is graded against standard shooting benchmarks for that type of shot: green is good, yellow is average, red is bad.</p>
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a player"></nav>
@@ -107,16 +133,16 @@ footer{font-size:13px;color:var(--faint);border-top:1px solid var(--line);paddin
   </div>
 
   <div class="notes">
-    <div><h3>How zones are colored</h3><p>Green: at least 5 percentage points better than BYU's team FG% in that zone. Yellow: within 5 points either way. Red: at least 5 points worse. Gray: fewer than 10 attempts, too few to judge. Each zone also prints makes, attempts and FG%.</p></div>
-    <div><h3>Team averages by zone</h3><p id="teamavg"></p></div>
-    <div><h3>Data</h3><p>ESPN play-by-play shot locations for all 38 games of 2025–26. Locations are placed by the courtside scorer, so they are approximate; whether a shot was a two or a three comes from the official scoring. Players shown are the 8 with the most 2025–26 minutes. ESPN has shot locations for most shots only from 2025–26 on, so earlier seasons aren't included. Left and right are as drawn; ESPN doesn't record which end of the floor each team attacked.</p></div>
+    <div><h3>How zones are colored</h3><table class="key" id="key"></table><p class="keynote"><span class="chip none">Gray</span> fewer than 10 attempts, too few to judge. These are practical benchmarks, not official cutoffs.</p></div>
+    <div><h3>BYU team FG% by zone</h3><table class="key" id="teamavg"></table></div>
+    <div><h3>Data</h3><p>ESPN play-by-play shot locations for all 38 games of 2025–26. Locations are placed by the courtside scorer, so they are approximate; whether a shot was a two or a three comes from the official scoring. Players shown are the 8 with the most 2025–26 minutes.</p></div>
   </div>
 
   <footer>Source: ESPN play-by-play, BYU women's basketball 2025–26 (Nov 5, 2025 – Apr 1, 2026). Built for the BYU Basketball Stats course project.</footer>
 </div>
 
 <script>
-const DATA = {"zones": ["rim", "paint", "mid", "c3L", "w3L", "t3", "w3R", "c3R"], "team": [[921, 502], [240, 79], [198, 69], [163, 53], [269, 83], [194, 55], [238, 71], [107, 41]], "players": [{"name": "Sydney Benally", "mins": 1110, "fga": 330, "fgm": 100, "fg3m": 51, "z": [[56, 21], [30, 10], [42, 18], [25, 7], [60, 15], [35, 9], [60, 12], [22, 8]]}, {"name": "Olivia Hamlin", "mins": 1095, "fga": 458, "fgm": 186, "fg3m": 57, "z": [[175, 98], [52, 17], [43, 14], [42, 12], [47, 16], [27, 8], [44, 12], [28, 9]]}, {"name": "Brinley Cannon", "mins": 1033, "fga": 240, "fgm": 103, "fg3m": 47, "z": [[68, 43], [27, 6], [14, 7], [20, 7], [34, 8], [24, 9], [34, 14], [19, 9]]}, {"name": "Delaney Gibb", "mins": 987, "fga": 460, "fgm": 178, "fg3m": 70, "z": [[148, 71], [40, 19], [59, 18], [19, 9], [66, 19], [67, 19], [55, 21], [6, 2]]}, {"name": "Lara Rohkohl", "mins": 770, "fga": 195, "fgm": 122, "fg3m": 0, "z": [[178, 121], [11, 1], [4, 0], [0, 0], [1, 0], [0, 0], [1, 0], [0, 0]]}, {"name": "Marya Hudgins", "mins": 725, "fga": 204, "fgm": 81, "fg3m": 29, "z": [[75, 32], [34, 14], [16, 6], [23, 10], [29, 11], [12, 4], [9, 2], [6, 2]]}, {"name": "Kambree Taylor", "mins": 652, "fga": 126, "fgm": 43, "fg3m": 15, "z": [[40, 18], [15, 7], [7, 3], [17, 3], [11, 4], [8, 1], [15, 3], [13, 4]]}, {"name": "Bolanle Yussuf", "mins": 523, "fga": 158, "fgm": 82, "fg3m": 0, "z": [[136, 79], [18, 3], [4, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]}]};
+const DATA = {"zones": ["rim", "paint", "mid", "c3L", "w3L", "t3", "w3R", "c3R"], "team": [[921, 502], [240, 79], [198, 69], [163, 53], [269, 83], [194, 55], [238, 71], [107, 41]], "players": [{"name": "Sydney Benally", "mins": 1110, "fga": 330, "fgm": 100, "fg3m": 51, "z": [[56, 21], [30, 10], [42, 18], [25, 7], [60, 15], [35, 9], [60, 12], [22, 8]], "no": "2", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Olivia Hamlin", "mins": 1095, "fga": 458, "fgm": 186, "fg3m": 57, "z": [[175, 98], [52, 17], [43, 14], [42, 12], [47, 16], [27, 8], [44, 12], [28, 9]], "no": "7", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Brinley Cannon", "mins": 1033, "fga": 240, "fgm": 103, "fg3m": 47, "z": [[68, 43], [27, 6], [14, 7], [20, 7], [34, 8], [24, 9], [34, 14], [19, 9]], "no": "24", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Delaney Gibb", "mins": 987, "fga": 460, "fgm": 178, "fg3m": 70, "z": [[148, 71], [40, 19], [59, 18], [19, 9], [66, 19], [67, 19], [55, 21], [6, 2]], "no": "11", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Lara Rohkohl", "mins": 770, "fga": 195, "fgm": 122, "fg3m": 0, "z": [[178, 121], [11, 1], [4, 0], [0, 0], [1, 0], [0, 0], [1, 0], [0, 0]], "no": "13", "pos": "F", "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAwICQsJCAwLCgsODQwOEh4UEhEREiUbHBYeLCcuLisnKyoxN0Y7MTRCNCorPVM+QkhKTk9OLztWXFVMW0ZNTkv/2wBDAQ0ODhIQEiQUFCRLMisyS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0v/wAARCABIAEgDASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAAQDBQYHAQL/xAAxEAACAQMDAgMGBQUAAAAAAAABAgMABBEFEiExQQZRYRMUInGh8BUjMrHhJUKBwdH/xAAZAQADAQEBAAAAAAAAAAAAAAADBAUCAQD/xAAeEQADAAIDAQEBAAAAAAAAAAAAAQIDEQQSITFBYf/aAAwDAQACEQMRAD8AwlFFegEnA5NUhIFUscKCT5Cmk064YE7QqjqzMAKutPtINM0/3q65mmGUHkPL/NKXU80kYSGQsznJOOTSl8jT1IzGDa2xGDTpJt59pGqIMli1LzRrGQBIrg91zVlfwNawbGJDADkHqap2dWySMMR24FYXIrZt4JPqioFmKNtkHHT5VODkZHSmoyK14LXDlhRRRRDAU9pcCyStJIQEhG45+/SkaskjktdLeQhlM7BRkdhz/wAoWausBMU9qLPQ4X8QX8pmyYoz1PQfePvFbi30e1iVdsWSBwzHJ+tZ7wRGLPSFkMMj+0Ys7KucfeK2dvcW8sW6OTcP2qRW2yvOlJQarpVtKCZE5PesN4g0b3MGWH9A5IHb1roep31oknst5aQ/2INx+lZrW3KMpMThW4+IdRXJ2mdpTSOePKGXk5PnTNs2Ux5VFqtt7vctsGEbkV7A6kKQdrbMfMinMd9WmIXO00M0UCiqCexL4fUYBdQxwCeSKvdbUKsMYXEcC4UE9T61V6davcTrtHwg8ntTOrzs1645Zc+fbz/ak+TXqQ3x142bbQ9Oe60qxcSSIBEMoHKgk9zirGys/wAMR2mmaVypzupfwlc/0S3VmUsqhTtbNMaoLpo5/Y26yqy4DbsEH5Ug3+FKUvpXafpaX1tNK8jCSQsODjHlS1zoK2iOXld0K8K7E4OOvNOaGbi3WU3arGjAFVDZIPeo/EF7+RtTuK9t/DvVb2Ym6tI52zITsj64GappbfbKuBwWwcVoTc20cMiSuN+NxXzGPrWeRnuIWI/UH3Y9KJOxe9DDrtNFfcvI47UVSw1uETss6tlvo0bC0eXogIBPzP8AH1pFZRcaplDjyHYLjJrQXIh07RlgUbnYYGOh82+/Ss1Ijx3KrGeWQKSe1TrrtbY9E9YSNL4J1OOK4uNPfAEh9omPUDI/b61qLuO6QERXEzA9MY/0K5MjPBeiWJj8J4K9RXVbDULxdMtJMCUyQqzHoc45odL3YxjvXgotpJG5nu55mVeRGThf5pDV7n3gAKBz0AqTU7m9u3KvGyID0qCKzkKFmB4rP9NN7MVqKmXUJlXqg20vbZSIuMjacHHXnpTc7m31icsOrZGe4pdQY3lypMMh/UO1HQo/pIwZZEZWyrjOPMUV5GdvwOSpQ4x5daK6qaOOUzVX1y01kCAcp1Y9S3l8qz2JpZJJByxjbHrx1oooCDs902EyTQRRqTM7Hf8ALmumeHsfg9urndsypOPWiiu18PSN3NtEzjaM1HLbgIRiiiss2Z9PCUerXjFwVSM5aQdvT5msv4lt7TTtUeDS3eSNOJQ3K58gaKKp8DBGZPuI8nJUV4U5lKXBZUIQsDjHQUUUUHkYpx31RrHbpbZ//9k="}, {"name": "Marya Hudgins", "mins": 725, "fga": 204, "fgm": 81, "fg3m": 29, "z": [[75, 32], [34, 14], [16, 6], [23, 10], [29, 11], [12, 4], [9, 2], [6, 2]], "no": "23", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Kambree Taylor", "mins": 652, "fga": 126, "fgm": 43, "fg3m": 15, "z": [[40, 18], [15, 7], [7, 3], [17, 3], [11, 4], [8, 1], [15, 3], [13, 4]], "no": "14", "pos": "G", "photo": "data:image/jpeg;base64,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"}, {"name": "Bolanle Yussuf", "mins": 523, "fga": 158, "fgm": 82, "fg3m": 0, "z": [[136, 79], [18, 3], [4, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], "no": "3", "pos": "F", "photo": "data:image/jpeg;base64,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"}]};
 const NAMES = {jump2:'2-pt jumpers', three:'3-pointers', rim:'At the rim', paint:'Paint (non-rim)', mid:'Mid-range', c3L:'Left corner 3', w3L:'Left wing 3', t3:'Top of key 3', w3R:'Right wing 3', c3R:'Right corner 3'};
 const MIN_ATT = 10, BAND = 0.05;
 DATA.players.forEach(pl=>{ pl.zones = DATA.zones; pl.team = DATA.team; pl.season = '2025-26'; });
@@ -125,13 +151,23 @@ let T = {};
 const pct = (m,a) => a ? m/a : null;
 const fmtp = v => v==null ? '–' : (v*100).toFixed(1)+'%';
 const sgnp = v => (v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1);
+// Benchmarks: good at or above the first number, bad below the second, average in between.
+const BENCH = {rim:[0.50,0.40], paint:[0.35,0.30], mid:[0.35,0.30], jump2:[0.35,0.30], three:[0.30,0.25],
+               c3L:[0.30,0.25], w3L:[0.30,0.25], t3:[0.30,0.25], w3R:[0.30,0.25], c3R:[0.30,0.25]};
+const benchText = k => { const [g,b] = BENCH[k]; return `Good ${Math.round(g*100)}%+ · Average ${Math.round(b*100)}–${Math.round(g*100)-1}% · Bad under ${Math.round(b*100)}%`; };
+function buildKey(){
+  const rows = [['At the rim','rim'], ['Mid-range & other paint shots','mid'], ['3-pointers','t3']];
+  const p = v => Math.round(v*100);
+  document.getElementById('key').innerHTML = '<thead><tr><th>Shot</th><th>Good</th><th>Average</th><th>Bad</th></tr></thead><tbody>' +
+    rows.map(([label,k]) => { const [g,b] = BENCH[k]; return `<tr><th scope="row">${label}</th><td><span class="chip hot">${p(g)}%+</span></td><td><span class="chip avg">${p(b)}–${p(g)-1}%</span></td><td><span class="chip cold">&lt;${p(b)}%</span></td></tr>`; }).join('') + '</tbody>';
+}
 function grade(z, att, made){
   if(att < MIN_ATT) return 'none';
-  const d = made/att - T[z][1]/T[z][0];
-  return d >= BAND ? 'hot' : (d <= -BAND ? 'cold' : 'avg');
+  const fg = made/att, [good, bad] = BENCH[z];
+  return fg >= good ? 'hot' : (fg < bad ? 'cold' : 'avg');
 }
 const FILL = {hot:'var(--hot)', avg:'var(--avg)', cold:'var(--cold)', none:'var(--none)'};
-const WORD = {hot:'Above team avg', avg:'About team avg', cold:'Below team avg', none:'Under 10 attempts'};
+const WORD = {hot:'Good', avg:'Average', cold:'Bad', none:'Under 10 attempts'};
 
 // ---- court geometry, in feet (x across, y out from the baseline); drawn at 10 px per foot ----
 const S = 10, W = 50, H = 35, BX = 25, BY = 5.25, R3 = 22.15, CX = 21.67;
@@ -198,26 +234,27 @@ function playerZones(pl){
 const court = document.getElementById('court'), who = document.getElementById('who');
 function render(idx){
   const pl = ALL[idx], z = playerZones(pl), broad = pl.zones.length === 3;
-  document.querySelectorAll('#picker button').forEach((b,i)=>b.setAttribute('aria-pressed', i===idx ? 'true':'false'));
+  document.querySelectorAll('#picker .pc').forEach((b,i)=>b.setAttribute('aria-pressed', i===idx ? 'true':'false'));
   court.innerHTML = (broad ? courtTypeSVG(z) : courtSVG(z)) + `<div class="legend">${['hot','avg','cold','none'].map(g=>`<span><i style="background:${FILL[g]}"></i>${WORD[g]}</span>`).join('')}</div><div class="tip" hidden></div>`;
   const tip = court.querySelector('.tip');
   court.querySelectorAll('.zone').forEach(el=>{
     el.addEventListener('mousemove', e=>{ const k = el.dataset.z, d = z[k];
-      tip.innerHTML = `<b>${NAMES[k]}</b><br>${d.made}/${d.att} · ${fmtp(d.att?d.made/d.att:null)}<br>Team ${pl.season} ${fmtp(T[k][1]/T[k][0])} · ${Math.round(d.share*100)}% of her shots`;
+      tip.innerHTML = `<b>${NAMES[k]}</b><br>${d.made}/${d.att} · ${fmtp(d.att?d.made/d.att:null)}<br>${WORD[d.g]} · ${benchText(k)}<br>Team ${fmtp(T[k][1]/T[k][0])} · ${Math.round(d.share*100)}% of her shots`;
       tip.hidden = false; const r = court.getBoundingClientRect(); let lx = e.clientX - r.left + 12; if(lx > r.width - 250) lx -= 260; tip.style.left = Math.max(0,lx)+'px'; tip.style.top = (e.clientY - r.top + 12)+'px'; });
     el.addEventListener('mouseleave', ()=> tip.hidden = true);
   });
 
   const efg = (pl.fgm + 0.5*pl.fg3m)/pl.fga;
   const judged = pl.zones.filter(k=>z[k].att >= MIN_ATT);
-  const best = [...judged].sort((a,b)=>z[b].diff - z[a].diff)[0];
-  const worst = [...judged].sort((a,b)=>z[a].diff - z[b].diff)[0];
+  const over = k => z[k].made/z[k].att - BENCH[k][0];
+  const best = [...judged].sort((a,b)=>over(b) - over(a))[0];
+  const worst = [...judged].filter(k=>z[k].g==='cold').sort((a,b)=>(z[a].made/z[a].att - BENCH[a][1]) - (z[b].made/z[b].att - BENCH[b][1]))[0];
   const most = [...pl.zones].sort((a,b)=>z[b].att - z[a].att)[0];
   const threes = broad ? z.three.att : ['c3L','w3L','t3','w3R','c3R'].reduce((s,k)=>s+(z[k]?z[k].att:0),0);
-  const callout = k => `${NAMES[k]}: ${z[k].made}/${z[k].att} (${fmtp(z[k].made/z[k].att)}), <span class="d-${z[k].g}">${sgnp(z[k].diff)} vs team</span>`;
+  const callout = k => `${NAMES[k]}: ${z[k].made}/${z[k].att} (${fmtp(z[k].made/z[k].att)}), <span class="d-${z[k].g}">${WORD[z[k].g].toLowerCase()}</span>`;
   who.innerHTML = `
-    <div class="eyebrow">${pl.season} · ${Math.round(pl.mins)} minutes · ${pl.fga} shots</div>
-    <h2>${pl.name}</h2>
+    <div class="top">${face(pl)}<div><div class="eyebrow">${pl.season} · ${Math.round(pl.mins)} minutes · ${pl.fga} shots</div>
+    <h2><em>#${pl.no}</em>${pl.name}</h2></div></div>
     <div class="stats num">
       <div><b>${fmtp(pl.fgm/pl.fga)}</b><span>FG%</span></div>
       <div><b>${fmtp(efg)}</b><span>eFG%</span></div>
@@ -227,20 +264,25 @@ function render(idx){
     <dl class="callouts" style="margin:0">
       <div><dt>Most efficient</dt><dd>${best ? callout(best) : 'No zone with 10+ attempts'}</dd></div>
       <div><dt>Most shots</dt><dd>${NAMES[most]}: ${Math.round(z[most].share*100)}% of her attempts</dd></div>
-      ${worst && worst!==best && z[worst].diff < 0 ? `<div><dt>Least efficient</dt><dd>${callout(worst)}</dd></div>` : ''}
+      ${worst && worst!==best ? `<div><dt>Least efficient</dt><dd>${callout(worst)}</dd></div>` : ''}
     </dl>
     <div class="tablewrap"><table>
-      <thead><tr><th>Zone</th><th>Made/Att</th><th>FG%</th><th>Team</th><th>Diff</th><th>Share</th></tr></thead>
-      <tbody>${pl.zones.map(k=>{ const d=z[k]; return `<tr><td><span class="dot" style="background:${FILL[d.g]}"></span>${NAMES[k]}</td><td>${d.made}/${d.att}</td><td>${fmtp(d.att?d.made/d.att:null)}</td><td>${fmtp(T[k][1]/T[k][0])}</td><td class="d-${d.g}">${d.att?sgnp(d.diff):'–'}</td><td>${Math.round(d.share*100)}%</td></tr>`; }).join('')}</tbody>
+      <thead><tr><th>Zone</th><th>Made/Att</th><th>FG%</th><th>Rating</th><th>Team</th><th>Share</th></tr></thead>
+      <tbody>${pl.zones.map(k=>{ const d=z[k]; return `<tr><td><span class="dot" style="background:${FILL[d.g]}"></span>${NAMES[k]}</td><td>${d.made}/${d.att}</td><td>${fmtp(d.att?d.made/d.att:null)}</td><td class="d-${d.g}">${d.g==='none' ? 'Too few' : WORD[d.g]}</td><td>${fmtp(T[k][1]/T[k][0])}</td><td>${Math.round(d.share*100)}%</td></tr>`; }).join('')}</tbody>
     </table></div>
     ${broad ? `<p style="font-size:14px;color:var(--muted)">ESPN didn't record shot locations or distances for most 2024–25 shots, so this season uses three zones by shot type: layups and tip-ins (at the rim), two-point jumpers, and 3-pointers. Colors compare her with BYU's 2024–25 team average for each type.</p>` : ''}`;
   try{ localStorage.setItem('byu-shot-player', String(idx)); }catch(e){}
 }
 
-document.getElementById('picker').innerHTML = ALL.map((pl,i)=>`${i===DATA.players.length ? '<span class="sep" aria-hidden="true"></span>' : ''}<button type="button" id="pick-${i}" aria-pressed="false">${pl.name.split(' ').slice(-1)[0]}<small>${pl.season === '2025-26' ? Math.round(pl.mins)+' min' : pl.season}</small></button>`).join('');
-document.querySelectorAll('#picker button').forEach((b,i)=>b.addEventListener('click',()=>render(i)));
-document.getElementById('teamavg').textContent = '2025–26: ' + DATA.zones.map((k,i)=>`${NAMES[k]} ${fmtp(DATA.team[i][1]/DATA.team[i][0])} (${DATA.team[i][0]} att)`).join(' · ') + (DATA.extra ? ' | 2024–25: ' + DATA.extra[0].zones.map((k,i)=>`${NAMES[k]} ${fmtp(DATA.extra[0].team[i][1]/DATA.extra[0].team[i][0])}`).join(' · ') : '');
+const face = (pl, cls) => pl.photo ? `<img src="${pl.photo}" alt="" ${cls||''}>` : `<span class="ini" aria-hidden="true">${pl.name.split(' ').map(w=>w[0]).join('')}</span>`;
+document.getElementById('picker').innerHTML = ALL.map((pl,i)=>`<button type="button" class="pc" id="pick-${i}" aria-pressed="false" aria-label="${pl.name}, number ${pl.no}">
+  <span class="ph">${face(pl)}<span class="no">${pl.no}</span></span>
+  <b>${pl.name.split(' ').slice(-1)[0]}</b><small>${pl.pos} · ${Math.round(pl.mins)} min</small></button>`).join('');
+document.querySelectorAll('#picker .pc').forEach((b,i)=>b.addEventListener('click',()=>render(i)));
+document.getElementById('teamavg').innerHTML = '<thead><tr><th>Zone</th><th class="r">FG%</th><th class="r">Made/Att</th></tr></thead><tbody>' +
+  DATA.zones.map((k,i)=>`<tr><th scope="row">${NAMES[k]}</th><td class="r num">${fmtp(DATA.team[i][1]/DATA.team[i][0])}</td><td class="r num">${DATA.team[i][1]}/${DATA.team[i][0]}</td></tr>`).join('') + '</tbody>';
 let start = 0; try{ const v = +localStorage.getItem('byu-shot-player'); if(v>=0 && v<ALL.length) start = v; }catch(e){}
+buildKey();
 render(start);
 </script>
 
