@@ -114,12 +114,22 @@ footer{font-size:13px;color:var(--on-navy-faint)}
 .key .r{text-align:right}
 .key td{color:var(--on-navy)}
 @media (prefers-reduced-motion:reduce){.court .zone,.pc{transition:none}.pc:hover{transform:none}}
+
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:8px;border-bottom:1px solid var(--glass-line)}
+.topnav .brand{font:700 16px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--on-navy)}
+.topnav .links{display:flex;gap:6px}
+.topnav a{color:var(--on-navy);text-decoration:none;font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass)}
+.topnav a:hover{background:rgba(255,255,255,.14)}
+.topnav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.topnav a[aria-current="page"]{background:var(--white);color:var(--navy);border-color:var(--white)}
+header{padding-top:18px}
 </style>
 
 </head>
 <body>
 <div class="wrap">
   <header>
+    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html" aria-current="page">Shot zones</a><a href="lineups.html">Lineups</a></div></nav>
     <div class="eyebrow">BYU Women's Basketball · 2025–26 · 38 games · 2,330 shots</div>
     <h1>Shot zones <span>by player</span></h1>
     <p class="lede">Pick a player to see where she scores. Each zone is graded against standard shooting benchmarks for that type of shot: green is good, yellow is average, red is bad.</p>
