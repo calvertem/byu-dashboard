@@ -1,0 +1,27 @@
+{
+  "season": {
+    "label": "2026–27",
+    "espn_season": 2027,
+    "min_poss_start": 25,
+    "min_poss_full": 60,
+    "min_poss_share": 0.022
+  },
+  "teams": [
+    {
+      "id": "252",
+      "slug": "byu",
+      "name": "BYU",
+      "shot_players": 8,
+      "positions": {
+        "Delaney Gibb": [1, 2],
+        "Sydney Benally": [2, 3, 1],
+        "Brinley Cannon": [2, 3, 1],
+        "Kambree Taylor": [3, 2],
+        "Olivia Hamlin": [4, 3],
+        "Prasayus Notoa": [4, 5],
+        "Bolanle Yussuf": [5],
+        "Mariam Traore": [5]
+      }
+    }
+  ]
+}
