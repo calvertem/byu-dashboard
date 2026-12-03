@@ -289,7 +289,7 @@ function render(cat){
       <thead><tr><th>Stat</th><th>Lineup</th><th>BYU</th><th>Rank</th></tr></thead>
       <tbody>${[{k:d.key, v:d.value, team:d.team, rank:1}, ...d.support].map(s=>{ const c = s.rank<=TOP?'g':(s.rank>N-TOP && s.rank>TOP?'b':''); return `<tr><td>${LAB[s.k][0]}${LOW[s.k]?'<small class="lb">lower is better</small>':''}</td><td><b>${LAB[s.k][1](s.v)}</b></td><td>${LAB[s.k][1](s.team)}</td><td class="rk ${c}">${ord(s.rank)} of ${N}</td></tr>`; }).join('')}</tbody>
     </table></div>
-    <p class="note">${d.poss} possessions is a modest sample, so treat this as the best-performing group last season, not proof it's the best possible five.</p>`;
+    <p class="note">${d.poss} possessions is a modest sample, so treat this as the best-performing group so far this season, not proof it's the best possible five.</p>`;
   try{ localStorage.setItem('byu-lineup-tab', cat); }catch(e){}
 }
 document.getElementById('tabs').innerHTML = TABS.map(([c,l])=>`<button type="button" class="tab" role="tab" id="tab-${c}" data-cat="${c}" aria-selected="false">${l}</button>`).join('');
