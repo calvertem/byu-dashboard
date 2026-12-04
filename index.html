@@ -49,7 +49,7 @@ header::after{content:"";display:block;height:4px;width:96px;background:var(--wh
 .pc .ph img,.pc .ph .ini{width:68px;height:68px;border-radius:50%;display:block;border:3px solid rgba(255,255,255,.85);background:var(--royal);object-fit:cover}
 .pc .ph .ini{display:grid;place-items:center;font:700 24px var(--display);color:var(--white)}
 .pc .no{position:absolute;right:-6px;bottom:-4px;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--royal);color:var(--white);font:800 16px/28px var(--display);border:2px solid var(--navy);text-align:center}
-.pc b{font:700 19px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.pc b{font:700 19px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc small{font:500 11px var(--mono);color:var(--on-navy-faint)}
 .pc[aria-pressed="true"]{background:var(--white);border-color:var(--white);color:var(--navy)}
 .pc[aria-pressed="true"] small{color:var(--muted)}
@@ -81,10 +81,11 @@ header::after{content:"";display:block;height:4px;width:96px;background:var(--wh
 .who .top .eyebrow{color:var(--royal)}
 .who h2{color:var(--navy)}
 .who h2 em{font-style:normal;color:var(--royal);margin-right:8px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:3px solid var(--navy);padding-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;border-top:3px solid var(--navy);padding-top:10px}
 .stats div{display:flex;flex-direction:column}
 .stats b{font-family:var(--display);font-size:28px;font-weight:700;line-height:1;color:var(--navy)}
 .stats span{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.stats{gap:10px 6px}.stats b{font-size:21px}.stats span{font-size:11px}}
 .callouts{display:flex;flex-direction:column;gap:6px;font-size:15px}
 .callouts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
 .callouts dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
@@ -123,6 +124,25 @@ footer{font-size:13px;color:var(--on-navy-faint)}
 .topnav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .topnav a[aria-current="page"]{background:var(--white);color:var(--navy);border-color:var(--white)}
 header{padding-top:18px}
+.wtoggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
+.wtoggle button{font:700 14px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy);background:none;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.wtoggle button[aria-pressed="true"]{background:var(--white);color:var(--navy)}
+.wtoggle button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.wnote{font-size:14px;color:var(--on-navy-muted)}
+.tagkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--on-navy-muted)}
+.tagkey b{color:var(--on-navy);font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font:700 12px/1.3 var(--body);color:var(--fg);white-space:nowrap}
+.tag.green{background:var(--hot)}.tag.yellow{background:var(--avg)}.tag.red{background:var(--cold)}.tag.gray{background:var(--none)}
+.pc .tag{font-size:11px;padding:1px 7px}
+.pc .ph{box-shadow:0 0 0 3px transparent;border-radius:50%}
+.pc.t-green .ph{box-shadow:0 0 0 3px var(--hot)}.pc.t-yellow .ph{box-shadow:0 0 0 3px var(--avg)}.pc.t-red .ph{box-shadow:0 0 0 3px var(--cold)}.pc.t-gray .ph{box-shadow:0 0 0 3px var(--none)}
+.scout{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:15px;background:var(--surface-2,#f1f4f9);border-radius:10px;padding:10px 12px}
+.scout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.scout .tag{font-size:13px}
+.scout .watch{color:var(--cold-ink);font-weight:700}
+.stats b small{font-size:15px;color:var(--muted);font-weight:600;margin-left:4px}
+[hidden]{display:none!important}
 .loadmsg{background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:14px 16px;color:var(--on-navy)}
 </style>
 
@@ -130,13 +150,19 @@ header{padding-top:18px}
 <body>
 <div class="wrap">
   <header>
-    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html" aria-current="page">Shot zones</a><a href="lineups.html">Lineups</a></div></nav>
+    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html" data-keep aria-current="page">Shot zones</a><a href="lineups.html" data-keep>Lineups</a><a href="big12.html">Big 12</a></div></nav>
     <div class="eyebrow" id="meta">BYU Women's Basketball · Loading the latest games…</div>
     <h1>Shot zones <span>by player</span></h1>
-    <p class="lede">Pick a player to see where she scores. Each zone is graded against standard shooting benchmarks for that type of shot: green is good, yellow is average, red is bad.</p>
+    <p class="lede">Pick a player to see where she scores. Each zone is graded against practical shooting benchmarks for that type of shot: green is good, yellow is average, red is bad.</p>
   </header>
 
   <div class="loadmsg" id="loadmsg">Loading the latest stats…</div>
+  <div class="controls">
+    <div class="wtoggle" role="group" aria-label="Which games"><button type="button" data-w="season" aria-pressed="true">Season</button><button type="button" data-w="last5" aria-pressed="false">Last 5 games</button></div>
+    <div class="wnote" id="wnote"></div>
+  </div>
+  <div class="tagkey" id="tagkey"><b>Shooter tag</b> (a suggestion for the scouting assistant):
+    <span class="tag green">Green = Shooter</span><span class="tag yellow">Yellow = Driver</span><span class="tag red">Red = Non-shooter</span><span class="tag gray">Gray = Needs more info</span></div>
   <nav class="picker" id="picker" aria-label="Choose a player"></nav>
 
   <div class="main">
@@ -145,8 +171,14 @@ header{padding-top:18px}
   </div>
 
   <div class="notes">
-    <div><h3>How zones are colored</h3><table class="key" id="key"></table><p class="keynote"><span class="chip none">Gray</span> fewer than 10 attempts, too few to judge. These are practical benchmarks, not official cutoffs.</p></div>
-    <div><h3>BYU team FG% by zone</h3><table class="key" id="teamavg"></table></div>
+    <div><h3>How zones are colored</h3><table class="key" id="key"></table><p class="keynote"><span class="chip none">Gray</span> means fewer than 10 attempts, too few to judge.</p></div>
+    <div><h3>Shooter tags</h3><table class="key" id="tagrules"><tbody>
+      <tr><th scope="row"><span class="tag green">Shooter</span></th><td style="white-space:normal">10+ three-point attempts and more than 35% of her shots are threes. <b>*Watch percentage</b> means she makes under 30% of them.</td></tr>
+      <tr><th scope="row"><span class="tag yellow">Driver</span></th><td style="white-space:normal">10+ three-point attempts, 35% or fewer of her shots are threes, and she makes 30% or more: a driver who can shoot.</td></tr>
+      <tr><th scope="row"><span class="tag red">Non-shooter</span></th><td style="white-space:normal">Fewer than 10 three-point attempts, or 35% or fewer threes while making under 30%.</td></tr>
+      <tr><th scope="row"><span class="tag gray">Needs more info</span></th><td style="white-space:normal">Fewer than 20 shots in the games shown, so it's too early to tag her.</td></tr>
+    </tbody></table><p class="keynote">3-point frequency = 3-point attempts ÷ all shots. Tags are a starting point for the scouting report, not a final call.</p></div>
+    <div><h3 id="teamhead">Team FG% by zone</h3><table class="key" id="teamavg"></table></div>
     <div><h3>Data</h3><p><span id="datanote">ESPN play-by-play shot locations.</span> Locations are placed by the courtside scorer, so they are approximate; whether a shot was a two or a three comes from the official scoring. The stats update automatically every morning.</p></div>
   </div>
 
@@ -166,20 +198,35 @@ function loadFailed(err){
 }
 fetch('data/' + TEAM + '.json', {cache: 'no-cache'})
   .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(J => { document.getElementById('loadmsg').hidden = true; showMeta(J); boot(J); })
+  .then(J => { document.getElementById('loadmsg').hidden = true; setupWindows(J); })
   .catch(loadFailed);
 
-function showMeta(J){
-  const g = J.games === 1 ? 'game' : 'games';
-  setText('meta', `${J.team.name} Women's Basketball · ${J.season} · ${J.games} ${g} (${J.record}) · ${J.shots.total.toLocaleString()} shots · Updated ${fmtDay(J.updated)}`);
-  setText('datanote', `ESPN play-by-play shot locations for all ${J.games} ${g} of ${J.season}, through ${fmtDay(J.last_game)}. Players shown are the ${J.shots.players.length} with the most minutes this season.`);
+if(TEAM !== 'byu') document.querySelectorAll('a[data-keep]').forEach(a => a.href = a.getAttribute('href') + '?team=' + TEAM);
+function setupWindows(J){
+  let w = 'season'; try{ if(localStorage.getItem('wbb-window') === 'last5') w = 'last5'; }catch(e){}
+  const btns = document.querySelectorAll('.wtoggle button');
+  const show = k => { btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.w === k ? 'true' : 'false'));
+    try{ localStorage.setItem('wbb-window', k); }catch(e){} showMeta(J, k); boot(J, k); };
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.w)));
+  show(w);
+}
+function showMeta(J, wk){
+  const W = J.windows[wk], g = n => n === 1 ? 'game' : 'games';
+  document.title = `${J.team.name} WBB · Shot zones`;
+  setText('teamhead', `${J.team.name} team FG% by zone`);
+  setText('meta', `${J.team.full || J.team.name} Women's Basketball · ${J.season} · ${J.games} ${g(J.games)} (${J.record}) · Updated ${fmtDay(J.updated)}`);
+  setText('wnote', wk === 'season' ? `Whole season: ${W.games} ${g(W.games)}, ${W.record}, ${W.shots.total.toLocaleString()} shots` :
+    `Last ${W.games} ${g(W.games)}: ${fmtDay(W.first_game)} – ${fmtDay(W.last_game)}, ${W.record}, ${W.shots.total.toLocaleString()} shots`);
+  setText('datanote', `ESPN play-by-play shot locations for ${wk === 'season' ? 'all ' + W.games + ' ' + g(W.games) + ' of ' + J.season : 'the last ' + W.games + ' ' + g(W.games)}, through ${fmtDay(W.last_game)}. Players shown are the ${W.shots.players.length} with the most minutes this season. "Last 5 games" moves forward on its own as new games are added.`);
   setText('foot', `Source: ESPN play-by-play, ${J.team.name} women's basketball ${J.season}. Last updated ${new Date(J.updated).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}. Built for the BYU Basketball Stats course project.`);
 }
-function boot(J){
-const DATA = {zones: J.shots.zones, team: J.shots.team, players: J.shots.players};
+function boot(J, wk){
+const WIN = J.windows[wk];
+const DATA = {zones: WIN.shots.zones, team: WIN.shots.team, players: WIN.shots.players.map(p => ({...p}))};
+const WLABEL = wk === 'season' ? J.season : `Last ${WIN.games} games`;
 const NAMES = {jump2:'2-pt jumpers', three:'3-pointers', rim:'At the rim', paint:'Paint (non-rim)', mid:'Mid-range', c3L:'Left corner 3', w3L:'Left wing 3', t3:'Top of key 3', w3R:'Right wing 3', c3R:'Right corner 3'};
 const MIN_ATT = 10, BAND = 0.05;
-DATA.players.forEach(pl=>{ pl.zones = DATA.zones; pl.team = DATA.team; pl.season = J.season; });
+DATA.players.forEach(pl=>{ pl.zones = DATA.zones; pl.team = DATA.team; pl.season = WLABEL; });
 const ALL = DATA.players.concat(DATA.extra || []);
 let T = {};
 const pct = (m,a) => a ? m/a : null;
@@ -200,6 +247,17 @@ function grade(z, att, made){
   const fg = made/att, [good, bad] = BENCH[z];
   return fg >= good ? 'hot' : (fg < bad ? 'cold' : 'avg');
 }
+// Shooter tag: a suggestion for the scouting assistant.
+function shooterTag(pl){
+  const f3 = pl.fga ? pl.fg3a / pl.fga : 0, p3 = pl.fg3a ? pl.fg3m / pl.fg3a : 0;
+  const base = {f3, p3, watch:false};
+  if(pl.fga < 20) return {...base, c:'gray', word:'Needs more info', why:`Only ${pl.fga} shot${pl.fga===1?'':'s'} in these games, too few to tag.`};
+  const line = `${Math.round(f3*100)}% of her shots are threes (${pl.fg3a} of ${pl.fga})` + (pl.fg3a ? `, makes ${fmtp(p3)}` : '');
+  if(pl.fg3a >= 10 && f3 > 0.35) return {...base, c:'green', word:'Shooter', watch: p3 < 0.30, why: line + '.'};
+  if(pl.fg3a >= 10 && p3 >= 0.30) return {...base, c:'yellow', word:'Driver', why: line + ': a driver who can shoot.'};
+  return {...base, c:'red', word:'Non-shooter', why: pl.fg3a < 10 ? `Only ${pl.fg3a} three-point attempt${pl.fg3a===1?'':'s'} (${Math.round(f3*100)}% of her shots).` : line + '.'};
+}
+DATA.players.forEach(pl => { pl.tag = shooterTag(pl); });
 const FILL = {hot:'var(--hot)', avg:'var(--avg)', cold:'var(--cold)', none:'var(--none)'};
 const WORD = {hot:'Good', avg:'Average', cold:'Bad', none:'Under 10 attempts'};
 
@@ -261,7 +319,7 @@ function courtSVG(z){
 function playerZones(pl){
   const out = {};
   T = Object.fromEntries(pl.zones.map((k,i)=>[k, pl.team[i]]));
-  pl.zones.forEach((k,i)=>{ const [att,made] = pl.z[i]; out[k] = {att, made, g: grade(k,att,made), share: att/pl.fga, diff: att ? made/att - T[k][1]/T[k][0] : null}; });
+  pl.zones.forEach((k,i)=>{ const [att,made] = pl.z[i]; out[k] = {att, made, g: grade(k,att,made), share: pl.fga ? att/pl.fga : 0, diff: att ? made/att - T[k][1]/T[k][0] : null}; });
   return out;
 }
 
@@ -278,26 +336,30 @@ function render(idx){
     el.addEventListener('mouseleave', ()=> tip.hidden = true);
   });
 
-  const efg = (pl.fgm + 0.5*pl.fg3m)/pl.fga;
+  const efg = pct(pl.fgm + 0.5*pl.fg3m, pl.fga), tg = pl.tag;
   const judged = pl.zones.filter(k=>z[k].att >= MIN_ATT);
   const over = k => z[k].made/z[k].att - BENCH[k][0];
   const best = [...judged].sort((a,b)=>over(b) - over(a))[0];
   const worst = [...judged].filter(k=>z[k].g==='cold').sort((a,b)=>(z[a].made/z[a].att - BENCH[a][1]) - (z[b].made/z[b].att - BENCH[b][1]))[0];
-  const most = [...pl.zones].sort((a,b)=>z[b].att - z[a].att)[0];
-  const threes = broad ? z.three.att : ['c3L','w3L','t3','w3R','c3R'].reduce((s,k)=>s+(z[k]?z[k].att:0),0);
+  const most = pl.fga ? [...pl.zones].sort((a,b)=>z[b].att - z[a].att)[0] : null;
   const callout = k => `${NAMES[k]}: ${z[k].made}/${z[k].att} (${fmtp(z[k].made/z[k].att)}), <span class="d-${z[k].g}">${WORD[z[k].g].toLowerCase()}</span>`;
   who.innerHTML = `
     <div class="top">${face(pl)}<div><div class="eyebrow">${pl.season} · ${Math.round(pl.mins)} minutes · ${pl.fga} shots</div>
     <h2><em>#${pl.no}</em>${pl.name}</h2></div></div>
+    <div class="scout"><span class="lbl">Shooter tag (suggested)</span><span class="tag ${tg.c}">${tg.word}${tg.watch?'*':''}</span><span>${tg.why}</span>${tg.watch ? '<span class="watch">*Watch percentage</span>' : ''}</div>
     <div class="stats num">
-      <div><b>${fmtp(pl.fgm/pl.fga)}</b><span>FG%</span></div>
+      <div><b>${pl.fga ? Math.round(100*pl.fg2a/pl.fga)+'%' : '–'}</b><span>2-pt frequency</span></div>
+      <div><b>${pl.fga ? Math.round(100*pl.fg3a/pl.fga)+'%' : '–'}</b><span>3-pt frequency</span></div>
+      <div><b>${fmtp(pct(pl.fgm, pl.fga))}</b><span>FG% (${pl.fgm}/${pl.fga})</span></div>
       <div><b>${fmtp(efg)}</b><span>eFG%</span></div>
-      <div><b>${pl.fg3m}/${threes}</b><span>3-pointers</span></div>
-      <div><b>${Math.round(z.rim.share*100)}%</b><span>shots at rim</span></div>
+      <div><b>${fmtp(pct(pl.fg2m, pl.fg2a))}</b><span>2P% (${pl.fg2m}/${pl.fg2a})</span></div>
+      <div><b>${fmtp(pct(pl.fg3m, pl.fg3a))}</b><span>3P% (${pl.fg3m}/${pl.fg3a})</span></div>
+      <div><b>${pl.fga ? Math.round(z.rim.share*100)+'%' : '–'}</b><span>shots at rim</span></div>
+      <div><b>${pl.games}</b><span>games played</span></div>
     </div>
     <dl class="callouts" style="margin:0">
       <div><dt>Most efficient</dt><dd>${best ? callout(best) : 'No zone with 10+ attempts'}</dd></div>
-      <div><dt>Most shots</dt><dd>${NAMES[most]}: ${Math.round(z[most].share*100)}% of her attempts</dd></div>
+      ${most ? `<div><dt>Most shots</dt><dd>${NAMES[most]}: ${Math.round(z[most].share*100)}% of her attempts</dd></div>` : ''}
       ${worst && worst!==best ? `<div><dt>Least efficient</dt><dd>${callout(worst)}</dd></div>` : ''}
     </dl>
     <div class="tablewrap"><table>
@@ -305,17 +367,18 @@ function render(idx){
       <tbody>${pl.zones.map(k=>{ const d=z[k]; return `<tr><td><span class="dot" style="background:${FILL[d.g]}"></span>${NAMES[k]}</td><td>${d.made}/${d.att}</td><td>${fmtp(d.att?d.made/d.att:null)}</td><td class="d-${d.g}">${d.g==='none' ? 'Too few' : WORD[d.g]}</td><td>${fmtp(T[k][1]/T[k][0])}</td><td>${Math.round(d.share*100)}%</td></tr>`; }).join('')}</tbody>
     </table></div>
     ${broad ? `<p style="font-size:14px;color:var(--muted)">ESPN didn't record shot locations or distances for most 2024–25 shots, so this season uses three zones by shot type: layups and tip-ins (at the rim), two-point jumpers, and 3-pointers. Colors compare her with BYU's 2024–25 team average for each type.</p>` : ''}`;
-  try{ localStorage.setItem('byu-shot-player', String(idx)); }catch(e){}
+  try{ localStorage.setItem('wbb-player-' + TEAM, pl.name); }catch(e){}
 }
 
 const face = (pl, cls) => pl.photo ? `<img src="${pl.photo}" alt="" data-ini="${pl.name.split(' ').map(w=>w[0]).join('')}" ${cls||''}>` : `<span class="ini" aria-hidden="true">${pl.name.split(' ').map(w=>w[0]).join('')}</span>`;
 document.getElementById('picker').innerHTML = ALL.map((pl,i)=>`<button type="button" class="pc" id="pick-${i}" aria-pressed="false" aria-label="${pl.name}, number ${pl.no}">
   <span class="ph">${face(pl)}<span class="no">${pl.no}</span></span>
-  <b>${pl.name.split(' ').slice(-1)[0]}</b><small>${pl.pos} · ${Math.round(pl.mins)} min</small></button>`).join('');
+  <b>${pl.name.split(' ').slice(-1)[0]}</b><span class="tag ${pl.tag.c}">${pl.tag.word}${pl.tag.watch?'*':''}</span><small>${pl.pos} · ${Math.round(pl.mins)} min</small></button>`).join('');
+document.querySelectorAll('#picker .pc').forEach((b,i)=>{ b.classList.add('t-' + ALL[i].tag.c); b.setAttribute('aria-label', `${ALL[i].name}, number ${ALL[i].no}, ${ALL[i].tag.word}${ALL[i].tag.watch ? ', watch percentage' : ''}`); });
 document.querySelectorAll('#picker .pc').forEach((b,i)=>b.addEventListener('click',()=>render(i)));
 document.getElementById('teamavg').innerHTML = '<thead><tr><th>Zone</th><th class="r">FG%</th><th class="r">Made/Att</th></tr></thead><tbody>' +
   DATA.zones.map((k,i)=>`<tr><th scope="row">${NAMES[k]}</th><td class="r num">${fmtp(DATA.team[i][1]/DATA.team[i][0])}</td><td class="r num">${DATA.team[i][1]}/${DATA.team[i][0]}</td></tr>`).join('') + '</tbody>';
-let start = 0; try{ const v = +localStorage.getItem('byu-shot-player'); if(v>=0 && v<ALL.length) start = v; }catch(e){}
+let start = 0; try{ const v = ALL.findIndex(p => p.name === localStorage.getItem('wbb-player-' + TEAM)); if(v >= 0) start = v; }catch(e){}
 buildKey();
 render(start);
 

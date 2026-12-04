@@ -168,6 +168,13 @@ header{padding-top:18px}
 .rk{font-family:var(--mono);font-size:12px;white-space:nowrap}
 .rk.g{color:var(--hot-ink);font-weight:600}.rk.b{color:var(--cold-ink);font-weight:600}
 .note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.wtoggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
+.wtoggle button{font:700 14px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy);background:none;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.wtoggle button[aria-pressed="true"]{background:var(--white);color:var(--navy)}
+.wtoggle button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.wnote{font-size:14px;color:var(--on-navy-muted)}
+[hidden]{display:none!important}
 .loadmsg{background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:14px 16px;color:var(--on-navy)}
 </style>
 
@@ -175,13 +182,17 @@ header{padding-top:18px}
 <body>
 <div class="wrap">
   <header>
-    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html">Shot zones</a><a href="lineups.html" aria-current="page">Lineups</a></div></nav>
+    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html" data-keep>Shot zones</a><a href="lineups.html" data-keep aria-current="page">Lineups</a><a href="big12.html">Big 12</a></div></nav>
     <div class="eyebrow" id="meta">BYU Women's Basketball · Five-player lineups</div>
     <h1>Best <span>lineups</span></h1>
     <p class="lede" id="lede">The single best five-player group in each area. Pick a tab to see who it is and why it ranks first.</p>
   </header>
 
   <div class="loadmsg" id="loadmsg">Loading the latest stats…</div>
+  <div class="controls">
+    <div class="wtoggle" role="group" aria-label="Which games"><button type="button" data-w="season" aria-pressed="true">Season</button><button type="button" data-w="last5" aria-pressed="false">Last 5 games</button></div>
+    <div class="wnote" id="wnote"></div>
+  </div>
   <div class="tabs" role="tablist" aria-label="Lineup category" id="tabs"></div>
 
   <div class="main">
@@ -211,20 +222,33 @@ function loadFailed(err){
 }
 fetch('data/' + TEAM + '.json', {cache: 'no-cache'})
   .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(J => { document.getElementById('loadmsg').hidden = true; showMeta(J); boot(J); })
+  .then(J => { document.getElementById('loadmsg').hidden = true; setupWindows(J); })
   .catch(loadFailed);
 
-function showMeta(J){
-  const g = J.games === 1 ? 'game' : 'games', L = J.lineups;
-  setText('meta', `${J.team.name} Women's Basketball · ${J.season} · ${J.games} ${g} (${J.record}) · Updated ${fmtDay(J.updated)}`);
-  const early = L.min_poss < 60 ? ` It's early in the season, so the minimum is ${L.min_poss} possessions for now; it rises to 60 as more games are played.` : '';
+if(TEAM !== 'byu') document.querySelectorAll('a[data-keep]').forEach(a => a.href = a.getAttribute('href') + '?team=' + TEAM);
+function setupWindows(J){
+  let w = 'season'; try{ if(localStorage.getItem('wbb-window') === 'last5') w = 'last5'; }catch(e){}
+  const btns = document.querySelectorAll('.wtoggle button');
+  const show = k => { btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.w === k ? 'true' : 'false'));
+    try{ localStorage.setItem('wbb-window', k); }catch(e){} showMeta(J, k); boot(J, k); };
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.w)));
+  show(w);
+}
+function showMeta(J, wk){
+  const W = J.windows[wk], L = W.lineups, gw = W.games === 1 ? 'game' : 'games', g = J.games === 1 ? 'game' : 'games';
+  document.title = `${J.team.name} WBB · Best lineups`;
+  setText('meta', `${J.team.full || J.team.name} Women's Basketball · ${J.season} · ${J.games} ${g} (${J.record}) · Updated ${fmtDay(J.updated)}`);
+  setText('wnote', wk === 'season' ? `Whole season: ${W.games} ${gw}, ${W.record}` : `Last ${W.games} ${gw}: ${fmtDay(W.first_game)} – ${fmtDay(W.last_game)}, ${W.record}`);
+  const early = L.min_poss < 60 ? (wk === 'season' ? ` It's early in the season, so the minimum is ${L.min_poss} possessions for now; it rises to 60 as more games are played.` : ` With only ${W.games} games, the minimum is ${L.min_poss} possessions.`) : '';
   setText('lede', `The single best five-player group in each area, out of every lineup that played at least ${L.min_poss} possessions together. Pick a tab to see who it is and why it ranks first.${early}`);
-  setText('datanote', `ESPN play-by-play for all ${J.games} ${g} of ${J.season}, through ${fmtDay(J.last_game)}, with lineups rebuilt from every substitution.`);
+  setText('datanote', `ESPN play-by-play for ${wk === 'season' ? 'all ' + W.games + ' ' + gw + ' of ' + J.season : 'the last ' + W.games + ' ' + gw}, through ${fmtDay(W.last_game)}, with lineups rebuilt from every substitution.${W.no_pbp ? ' ' + W.no_pbp + ' ' + (W.no_pbp === 1 ? 'game has' : 'games have') + ' no play-by-play on ESPN and are left out of lineups.' : ''}`);
   setText('foot', `Source: ESPN play-by-play, ${J.team.name} women's basketball ${J.season}. Last updated ${new Date(J.updated).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}. Built for the BYU Basketball Stats course project.`);
 }
-function boot(J){
-if(!J.lineups.cats || !J.lineups.cats.offense){ const m = document.getElementById('loadmsg'); m.hidden = false; m.textContent = `No lineup has played ${J.lineups.min_poss} possessions together yet. Check back after a few more games.`; return; }
-const DATA = J.lineups;
+function boot(J, wk){
+const DATA = J.windows[wk].lineups, TN = J.team.name, m = document.getElementById('loadmsg');
+const main = document.querySelector('.main'), tabsEl = document.getElementById('tabs');
+if(!DATA.cats || !DATA.cats.offense){ m.hidden = false; m.textContent = `No lineup has played ${DATA.min_poss} possessions together in these games yet. Check back after a few more games.`; main.hidden = true; tabsEl.hidden = true; return; }
+m.hidden = true; main.hidden = false; tabsEl.hidden = false;
 const C = DATA.cats, N = DATA.qualified, TOP = Math.max(1, Math.min(3, Math.round(N*0.3)));   // how many places count as a strength or a weakness
 const TABS = [['offense','Best offense lineup'], ['defense','Best defense lineup'], ['rebounding','Best rebounding lineup']];
 const SPOT = {1:[25,28,'PG'], 2:[42.5,18.5,'SG'], 3:[7.5,18.5,'SF'], 4:[33.5,11,'PF'], 5:[16.5,5.5,'C']};   // feet: x across, y out from the baseline
@@ -267,14 +291,14 @@ function render(cat){
     return `<div class="tok" style="left:${x/W*100}%;top:${(H-y)/H*100}%"><span class="ph">${face(p)}<span class="no">${p.no}</span></span><span class="nm">${p.name.split(' ').slice(-1)[0]}</span><span class="ps">${p.spot} · ${lab}</span></div>`; }).join('');
   const [lab, fmt] = LAB[d.key];
   const diff = d.value - d.team, better = LOW[d.key] ? -diff : diff;
-  const diffText = d.key==='reb' ? `+${(better*100).toFixed(1)} points vs BYU's ${pct(d.team)}` : (LOW[d.key] ? `${better.toFixed(1)} fewer than BYU's ${d.team.toFixed(1)}` : `+${better.toFixed(1)} vs BYU's ${d.team.toFixed(1)}`);
+  const diffText = d.key==='reb' ? `+${(better*100).toFixed(1)} points vs ${TN}'s ${pct(d.team)}` : (LOW[d.key] ? `${better.toFixed(1)} fewer than ${TN}'s ${d.team.toFixed(1)}` : `+${better.toFixed(1)} vs ${TN}'s ${d.team.toFixed(1)}`);
   const strengths = d.support.filter(s=>s.rank<=TOP), weak = d.support.filter(s=>s.rank>N-TOP && s.rank>TOP);
-  const gap = Math.abs(d.value - d.second.value) * (d.key==='reb' ? 100 : 1);
+  const gap = d.second ? Math.abs(d.value - d.second.value) * (d.key==='reb' ? 100 : 1) : Infinity;
   const close = gap < 1.5;
   const reasons = [
     `<li><i class="up">1</i><span>Best ${lab.toLowerCase()} of the ${N} qualified lineups: <b>${fmt(d.value)}</b>.</span></li>`,
-    ...strengths.map(s=>`<li><i class="up">+</i><span>${GOOD[s.k][0].toUpperCase()+GOOD[s.k].slice(1)}: ${LAB[s.k][1](s.v)} vs BYU's ${LAB[s.k][1](s.team)} (${ord(s.rank)} of ${N}).</span></li>`),
-    ...weak.map(s=>`<li><i class="dn">–</i><span>Watch: ${LAB[s.k][0].toLowerCase()} ranks ${ord(s.rank)} of ${N} (${LAB[s.k][1](s.v)} vs BYU's ${LAB[s.k][1](s.team)}).</span></li>`),
+    ...strengths.map(s=>`<li><i class="up">+</i><span>${GOOD[s.k][0].toUpperCase()+GOOD[s.k].slice(1)}: ${LAB[s.k][1](s.v)} vs ${TN}'s ${LAB[s.k][1](s.team)} (${ord(s.rank)} of ${N}).</span></li>`),
+    ...weak.map(s=>`<li><i class="dn">–</i><span>Watch: ${LAB[s.k][0].toLowerCase()} ranks ${ord(s.rank)} of ${N} (${LAB[s.k][1](s.v)} vs ${TN}'s ${LAB[s.k][1](s.team)}).</span></li>`),
     close ? `<li><i class="eq">≈</i><span>Close call: ${d.second.names.join(', ')} is right behind at ${fmt(d.second.value)}.</span></li>` : '',
     ...sameAs(cat).map(c=>`<li><i class="eq">=</i><span>Same five as the ${TABS.find(t=>t[0]===c)[1].toLowerCase()}.</span></li>`),
   ].join('');
@@ -286,16 +310,16 @@ function render(cat){
     <h3>Why it's the best</h3>
     <ul class="reasons">${reasons}</ul>
     <div class="tablewrap"><table>
-      <thead><tr><th>Stat</th><th>Lineup</th><th>BYU</th><th>Rank</th></tr></thead>
+      <thead><tr><th>Stat</th><th>Lineup</th><th>${TN}</th><th>Rank</th></tr></thead>
       <tbody>${[{k:d.key, v:d.value, team:d.team, rank:1}, ...d.support].map(s=>{ const c = s.rank<=TOP?'g':(s.rank>N-TOP && s.rank>TOP?'b':''); return `<tr><td>${LAB[s.k][0]}${LOW[s.k]?'<small class="lb">lower is better</small>':''}</td><td><b>${LAB[s.k][1](s.v)}</b></td><td>${LAB[s.k][1](s.team)}</td><td class="rk ${c}">${ord(s.rank)} of ${N}</td></tr>`; }).join('')}</tbody>
     </table></div>
-    <p class="note">${d.poss} possessions is a modest sample, so treat this as the best-performing group so far this season, not proof it's the best possible five.</p>`;
-  try{ localStorage.setItem('byu-lineup-tab', cat); }catch(e){}
+    <p class="note">${d.poss} possessions is a modest sample, so treat this as the best-performing group ${wk === 'season' ? 'so far this season' : 'over the last ' + J.windows[wk].games + ' games'}, not proof it's the best possible five.</p>`;
+  try{ localStorage.setItem('wbb-lineup-tab', cat); }catch(e){}
 }
 document.getElementById('tabs').innerHTML = TABS.map(([c,l])=>`<button type="button" class="tab" role="tab" id="tab-${c}" data-cat="${c}" aria-selected="false">${l}</button>`).join('');
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.cat)));
 document.getElementById('howto').textContent = `Only lineups that played at least ${DATA.min_poss} possessions together are ranked (${N} lineups), so a group can't top the list on a few lucky minutes. Each tab ranks by one stat: offensive rating, defensive rating, or rebound %. The other numbers explain why that group is on top.`;
-let start = 'offense'; try{ const v = localStorage.getItem('byu-lineup-tab'); if(C[v]) start = v; }catch(e){}
+let start = 'offense'; try{ const v = localStorage.getItem('wbb-lineup-tab'); if(C[v]) start = v; }catch(e){}
 render(start);
 
 }

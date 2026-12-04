@@ -20,7 +20,9 @@ def get_json(url):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (team stats dashboard)'})
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode('utf-8'))
+                data = json.loads(r.read().decode('utf-8'))
+            time.sleep(0.15)
+            return data
         except Exception as e:  # network hiccup: wait and retry
             last = e
             time.sleep(2 * (attempt + 1))
@@ -261,38 +263,45 @@ def default_prefs(info):
     return [2, 3, 1]
 
 
-def build_team(team, season_cfg, games):
-    tid = team['id']
-    # latest info for each player (number, photo) and season minutes
-    info, mins = {}, {}
-    for g in sorted(games, key=lambda g: g['date']):
-        for pid, p in g['players'].items():
-            info[pid] = {**info.get(pid, {}), **{k: v for k, v in p.items() if v not in (None, '')}}
-            mins[pid] = mins.get(pid, 0) + p['mins']
+LOW = {'drtg', 'opp_efg', 'tov', 'opp_ftr'}
+CATS = {'offense': ('ortg', ['efg', 'tov', 'oreb', 'ftr']),
+        'defense': ('drtg', ['opp_efg', 'opp_tov', 'dreb', 'opp_ftr']),
+        'rebounding': ('reb', ['oreb', 'dreb'])}
+
+
+def build_window(games, top, info, team, season_cfg):
+    """Shot zones and best lineups for one set of games (the whole season, or the last 5)."""
+    games = sorted(games, key=lambda g: g['date'])
     # ---- shot zones
     team_z = {z: [0, 0] for z in ZONES}
-    pz = {}
-    tot = {}
+    pz, tot, wmins, gp = {}, {}, {}, {}
     for g in games:
+        for pid, p in g['players'].items():
+            wmins[pid] = wmins.get(pid, 0) + p['mins']
+            gp[pid] = gp.get(pid, 0) + (1 if p['mins'] > 0 else 0)
         for pid, sv, made, x, y in g['shots']:
-            t = tot.setdefault(pid, dict(fga=0, fgm=0, fg3m=0))
-            t['fga'] += 1; t['fgm'] += made; t['fg3m'] += made if sv == 3 else 0
+            t = tot.setdefault(pid, dict(fga=0, fgm=0, fg3a=0, fg3m=0))
+            t['fga'] += 1; t['fgm'] += made
+            if sv == 3:
+                t['fg3a'] += 1; t['fg3m'] += made
             if x is None:
                 continue
             z = zone(sv, x, y)
             team_z[z][0] += 1; team_z[z][1] += made
             pz.setdefault(pid, {zz: [0, 0] for zz in ZONES})
             pz[pid][z][0] += 1; pz[pid][z][1] += made
-    top = [pid for pid, _ in sorted(mins.items(), key=lambda kv: -kv[1]) if pid in tot][:team.get('shot_players', 8)]
     shot_players = []
     for pid in top:
-        i = info[pid]
-        shot_players.append(dict(name=i['name'], mins=round(mins[pid]), fga=tot[pid]['fga'], fgm=tot[pid]['fgm'], fg3m=tot[pid]['fg3m'],
+        i, t = info[pid], tot.get(pid, dict(fga=0, fgm=0, fg3a=0, fg3m=0))
+        shot_players.append(dict(name=i['name'], mins=round(wmins.get(pid, 0)), games=gp.get(pid, 0),
+                                 fga=t['fga'], fgm=t['fgm'], fg3a=t['fg3a'], fg3m=t['fg3m'],
+                                 fg2a=t['fga'] - t['fg3a'], fg2m=t['fgm'] - t['fg3m'],
                                  z=[pz.get(pid, {}).get(z, [0, 0]) for z in ZONES], no=i.get('no', ''), pos=i.get('pos', ''),
                                  photo=i.get('photo')))
     # ---- lineups
     agg = {}
     team_B, team_O = blank(), blank()
+    n = len(STAT_FIELDS)
     for g in games:
         for key, vals in g['stints'].items():
             if key == 'BAD':
@@ -300,55 +309,83 @@ def build_team(team, season_cfg, games):
             A = agg.setdefault(key, {'B': blank(), 'O': blank(), 'games': set()})
             A['games'].add(g['id'])
             for j, f in enumerate(STAT_FIELDS):
-                A['B'][f] += vals[j]; A['O'][f] += vals[j + len(STAT_FIELDS)]
-                team_B[f] += vals[j]; team_O[f] += vals[j + len(STAT_FIELDS)]
+                A['B'][f] += vals[j]; A['O'][f] += vals[j + n]
+                team_B[f] += vals[j]; team_O[f] += vals[j + n]
     team_r = rate(team_B, team_O)
     lo, hi, share = season_cfg.get('min_poss_start', 25), season_cfg.get('min_poss_full', 60), season_cfg.get('min_poss_share', 0.022)
-    min_poss = int(min(hi, max(lo, round(share * team_r['poss']))))
+    min_poss = int(min(hi, max(lo, round(share * team_r['poss'])))) if team_r else lo
     L = []
     for key, A in agg.items():
         r = rate(A['B'], A['O'])
         if r and r['poss'] >= min_poss:
             r['key'] = key; r['games'] = len(A['games']); L.append(r)
-    LOW = {'drtg', 'opp_efg', 'tov', 'opp_ftr'}
-    cats_def = {'offense': ('ortg', ['efg', 'tov', 'oreb', 'ftr']),
-                'defense': ('drtg', ['opp_efg', 'opp_tov', 'dreb', 'opp_ftr']),
-                'rebounding': ('reb', ['oreb', 'dreb'])}
     overrides = team.get('positions', {})
     cats = {}
-    if len(L) >= 1:
-        for cat, (k, sup) in cats_def.items():
-            srt = sorted(L, key=lambda r: r[k], reverse=k not in LOW)
-            best = srt[0]
-            names = [info[pid]['name'] for pid in best['key'].split('-')]
-            pinfo = {info[pid]['name']: info[pid] for pid in best['key'].split('-')}
-            prefs = {n: overrides.get(n) or default_prefs(pinfo[n]) for n in names}
-            spots = assign_spots(names, prefs)
-            def rank(key):
-                vals = sorted((l[key] for l in L), reverse=key not in LOW)
-                return vals.index(best[key]) + 1
-            cats[cat] = dict(key=k, value=best[k], team=team_r[k], rank_of=len(L), poss=round(best['poss']), mins=round(best['mins']),
-                             games=best['games'], pts=best['pts'], opp_pts=best['opp_pts'], net=best['ortg'] - best['drtg'],
-                             players=sorted([dict(name=n, spot=spots[n], no=pinfo[n].get('no', ''), pos=pinfo[n].get('pos', ''),
-                                                  photo=pinfo[n].get('photo')) for n in names], key=lambda p: p['spot']),
-                             second=(dict(names=[info[p]['name'].split()[-1] for p in srt[1]['key'].split('-')], value=srt[1][k]) if len(srt) > 1 else None),
-                             support=[dict(k=s, v=best[s], team=team_r[s], rank=rank(s)) for s in sup])
+    for cat, (k, sup) in CATS.items():
+        if not L:
+            break
+        srt = sorted(L, key=lambda r: r[k], reverse=k not in LOW)
+        best = srt[0]
+        pids = best['key'].split('-')
+        names = [info[pid]['name'] for pid in pids]
+        pinfo = {info[pid]['name']: info[pid] for pid in pids}
+        prefs = {nm: overrides.get(nm) or default_prefs(pinfo[nm]) for nm in names}
+        spots = assign_spots(names, prefs)
+
+        def rank(key):
+            vals = sorted((l[key] for l in L), reverse=key not in LOW)
+            return vals.index(best[key]) + 1
+        cats[cat] = dict(key=k, value=best[k], team=team_r[k], rank_of=len(L), poss=round(best['poss']), mins=round(best['mins']),
+                         games=best['games'], pts=best['pts'], opp_pts=best['opp_pts'], net=best['ortg'] - best['drtg'],
+                         players=sorted([dict(name=nm, spot=spots[nm], no=pinfo[nm].get('no', ''), pos=pinfo[nm].get('pos', ''),
+                                              photo=pinfo[nm].get('photo')) for nm in names], key=lambda p: p['spot']),
+                         second=(dict(names=[info[p]['name'].split()[-1] for p in srt[1]['key'].split('-')], value=srt[1][k]) if len(srt) > 1 else None),
+                         support=[dict(k=s_, v=best[s_], team=team_r[s_], rank=rank(s_)) for s_ in sup])
     wins = sum(1 for g in games if g['score'][0] > g['score'][1])
-    checks = [dict(date=g['date'], opponent=g['opponent'], **g['check']) for g in sorted(games, key=lambda g: g['date'])]
+    return dict(games=len(games), record=f'{wins}-{len(games) - wins}', no_pbp=sum(1 for g in games if not g['stints']),
+                first_game=games[0]['date'] if games else None, last_game=games[-1]['date'] if games else None,
+                opponents=[g['opponent'] for g in games],
+                shots=dict(zones=ZONES, team=[team_z[z] for z in ZONES], total=sum(t['fga'] for t in tot.values()),
+                           located=sum(v[0] for v in team_z.values()), players=shot_players),
+                lineups=dict(cats=cats, qualified=len(L), min_poss=min_poss, total_lineups=len(agg),
+                             team_poss=round(team_r['poss']) if team_r else 0))
+
+
+def build_team(team, season_cfg, games, team_info=None):
+    games = sorted(games, key=lambda g: g['date'])
+    # latest info for each player (number, photo) and season minutes
+    info, mins, shot_takers = {}, {}, set()
+    for g in games:
+        for pid, p in g['players'].items():
+            info[pid] = {**info.get(pid, {}), **{k: v for k, v in p.items() if v not in (None, '')}}
+            mins[pid] = mins.get(pid, 0) + p['mins']
+        shot_takers.update(s[0] for s in g['shots'])
+    top = [pid for pid, _ in sorted(mins.items(), key=lambda kv: -kv[1]) if pid in shot_takers][:team.get('shot_players', 8)]
+    windows = {'season': build_window(games, top, info, team, season_cfg)}
+    last_n = season_cfg.get('recent_games', 5)
+    charted = [g for g in games if g['stints']]           # games ESPN has play-by-play for
+    windows['last5'] = build_window(charted[-last_n:], top, info, team, season_cfg)
+    ti = team_info or {}
+    season_w = windows['season']
     return dict(
-        team=dict(id=tid, name=team['name'], slug=team['slug']), season=season_cfg['label'],
+        team=dict(id=team['id'], name=team['name'], slug=team['slug'], full=ti.get('full', team['name']),
+                  abbr=ti.get('abbr', team['name'][:4].upper()), color=ti.get('color', '0062b8'), alt=ti.get('alt', 'ffffff')),
+        season=season_cfg['label'], recent_games=last_n,
         updated=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        games=len(games), record=f'{wins}-{len(games) - wins}',
-        last_game=max((g['date'] for g in games), default=None),
-        shots=dict(zones=ZONES, team=[team_z[z] for z in ZONES], total=sum(t['fga'] for t in tot.values()),
-                   located=sum(v[0] for v in team_z.values()), players=shot_players),
-        lineups=dict(cats=cats, qualified=len(L), min_poss=min_poss, total_lineups=len(agg), team_poss=round(team_r['poss'])),
-        checks=checks)
+        games=season_w['games'], record=season_w['record'], last_game=season_w['last_game'],
+        windows=windows,
+        checks=[dict(date=g['date'], opponent=g['opponent'], no_pbp=not g['stints'], **g['check']) for g in games])
 
 
 # ---------------------------------------------------------------- run
 def update_team(team, season_cfg, fetch=get_json, refetch_days=3):
     tid, slug = team['id'], team['slug']
+    try:
+        t = fetch(f"{BASE}/teams/{tid}").get('team', {})
+        team_info = dict(full=t.get('displayName'), abbr=t.get('abbreviation'), color=t.get('color'), alt=t.get('alternateColor'))
+        team_info = {k: v for k, v in team_info.items() if v}
+    except Exception:
+        team_info = None
     gdir = os.path.join(ROOT, 'data', 'games', slug)
     os.makedirs(gdir, exist_ok=True)
     events = []
@@ -366,26 +403,56 @@ def update_team(team, season_cfg, fetch=get_json, refetch_days=3):
             with open(path) as f:
                 games.append(json.load(f))
             continue
-        g = summarize_game(fetch(f"{BASE}/summary?event={e['id']}"), tid)
+        try:
+            g = summarize_game(fetch(f"{BASE}/summary?event={e['id']}"), tid)
+        except Exception as err:   # ESPN sometimes has no play-by-play for a game
+            print(f"  skipped game {e['id']} ({e.get('date', '')[:10]}): {err}")
+            continue
         with open(path, 'w') as f:
             json.dump(g, f, separators=(',', ':'))
         games.append(g)
         new += 1
-    out = build_team(team, season_cfg, games)
+    out = build_team(team, season_cfg, games, team_info)
     with open(os.path.join(ROOT, 'data', f'{slug}.json'), 'w') as f:
         json.dump(out, f, separators=(',', ':'))
-    bad = [c for c in out['checks'] if not c['score_matches']]
+    bad = [c for c in out['checks'] if not c['score_matches'] and not c['no_pbp']]
+    no_pbp = [c for c in out['checks'] if c['no_pbp']]
+    w = out['windows']['season']
     print(f"{team['name']}: {len(games)} games ({new} downloaded), record {out['record']}, "
-          f"{out['shots']['total']} shots, {out['lineups']['qualified']} lineups with {out['lineups']['min_poss']}+ possessions"
-          + (f", {len(bad)} game(s) whose rebuilt score doesn't match" if bad else ''))
+          f"{w['shots']['total']} shots, {w['lineups']['qualified']} lineups with {w['lineups']['min_poss']}+ possessions"
+          + (f", {len(bad)} game(s) whose rebuilt score doesn't match" if bad else '')
+          + (f", {len(no_pbp)} game(s) with no play-by-play on ESPN" if no_pbp else ''))
     return out
 
 
 def main():
     with open(os.path.join(ROOT, 'config.json')) as f:
         cfg = json.load(f)
+    failed = []
     for team in cfg['teams']:
-        update_team(team, cfg['season'])
+        try:
+            update_team(team, cfg['season'])
+        except Exception as e:  # one school's problem shouldn't stop the others
+            failed.append(team['name'])
+            print(f"WARNING: {team['name']} wasn't updated this time: {e}")
+    write_team_list(cfg)
+    if len(failed) == len(cfg['teams']):
+        sys.exit('No team could be updated.')
+
+
+def write_team_list(cfg):
+    """data/teams.json: one line per school for the conference page."""
+    rows = []
+    for team in cfg['teams']:
+        path = os.path.join(ROOT, 'data', f"{team['slug']}.json")
+        if not os.path.exists(path):
+            continue
+        with open(path) as f:
+            d = json.load(f)
+        rows.append(dict(slug=team['slug'], **{k: d['team'].get(k) for k in ('name', 'full', 'abbr', 'color', 'alt')},
+                         record=d['record'], games=d['games'], last_game=d['last_game'], updated=d['updated']))
+    with open(os.path.join(ROOT, 'data', 'teams.json'), 'w') as f:
+        json.dump(dict(conference=cfg.get('conference', ''), season=cfg['season']['label'], home=cfg.get('home', 'byu'), teams=rows), f, separators=(',', ':'))
 
 
 if __name__ == '__main__':

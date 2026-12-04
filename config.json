@@ -1,10 +1,13 @@
 {
+  "conference": "Big 12",
+  "home": "byu",
   "season": {
     "label": "2026–27",
     "espn_season": 2027,
     "min_poss_start": 25,
     "min_poss_full": 60,
-    "min_poss_share": 0.022
+    "min_poss_share": 0.022,
+    "recent_games": 5
   },
   "teams": [
     {
@@ -22,6 +25,96 @@
         "Bolanle Yussuf": [5],
         "Mariam Traore": [5]
       }
+    },
+    {
+      "id": "12",
+      "slug": "arizona",
+      "name": "Arizona",
+      "shot_players": 12
+    },
+    {
+      "id": "9",
+      "slug": "arizona-state",
+      "name": "Arizona State",
+      "shot_players": 12
+    },
+    {
+      "id": "239",
+      "slug": "baylor",
+      "name": "Baylor",
+      "shot_players": 12
+    },
+    {
+      "id": "2132",
+      "slug": "cincinnati",
+      "name": "Cincinnati",
+      "shot_players": 12
+    },
+    {
+      "id": "38",
+      "slug": "colorado",
+      "name": "Colorado",
+      "shot_players": 12
+    },
+    {
+      "id": "248",
+      "slug": "houston",
+      "name": "Houston",
+      "shot_players": 12
+    },
+    {
+      "id": "66",
+      "slug": "iowa-state",
+      "name": "Iowa State",
+      "shot_players": 12
+    },
+    {
+      "id": "2305",
+      "slug": "kansas",
+      "name": "Kansas",
+      "shot_players": 12
+    },
+    {
+      "id": "2306",
+      "slug": "kansas-state",
+      "name": "Kansas State",
+      "shot_players": 12
+    },
+    {
+      "id": "197",
+      "slug": "oklahoma-state",
+      "name": "Oklahoma State",
+      "shot_players": 12
+    },
+    {
+      "id": "2628",
+      "slug": "tcu",
+      "name": "TCU",
+      "shot_players": 12
+    },
+    {
+      "id": "2641",
+      "slug": "texas-tech",
+      "name": "Texas Tech",
+      "shot_players": 12
+    },
+    {
+      "id": "2116",
+      "slug": "ucf",
+      "name": "UCF",
+      "shot_players": 12
+    },
+    {
+      "id": "254",
+      "slug": "utah",
+      "name": "Utah",
+      "shot_players": 12
+    },
+    {
+      "id": "277",
+      "slug": "west-virginia",
+      "name": "West Virginia",
+      "shot_players": 12
     }
   ]
 }

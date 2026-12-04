@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big 12 WBB · Scouting</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+
+/* Layout: navy page in BYU blues. Hero, then one circle per Big 12 school, styled like the player cards.
+   One deliberate look (navy page, white cards) in every theme. */
+:root{
+  color-scheme:light;
+  --navy:#002e5d; --navy-deep:#001a38; --royal:#0062b8; --sky:#9cc8ff; --white:#ffffff;
+  --on-navy:#ffffff; --on-navy-muted:#c3d4ea; --on-navy-faint:#8ea6c6; --glass:rgba(255,255,255,.07); --glass-line:rgba(255,255,255,.16);
+  --surface:#ffffff; --line:#d9e1ec; --fg:#0f2340; --muted:#55657d; --faint:#8a97ab;
+  --wood:#efe8dc; --court-line:#8a7a62;
+  --hot:#7aad88; --avg:#e2c878; --cold:#cd7f73; --none:#dfe4ec;
+  --hot-ink:#1d6b2a; --cold-ink:#a8352b; --avg-ink:#7a5d00;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--navy-deep)}
+body{background:linear-gradient(180deg,var(--navy) 0,var(--navy) 380px,var(--navy-deep) 900px,var(--navy-deep) 100%);color:var(--on-navy);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px;min-height:100%}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1}
+h1{font-size:clamp(40px,7vw,72px);font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+h1 span{color:var(--sky)}
+h2{font-size:32px}
+p{margin:0;max-width:70ch}
+header{display:flex;flex-direction:column;gap:12px;padding-top:34px;position:relative}
+header::after{content:"";display:block;height:4px;width:96px;background:var(--white);border-radius:2px;margin-top:6px}
+.lede{color:var(--on-navy-muted);font-size:17px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:8px;border-bottom:1px solid var(--glass-line)}
+.topnav .brand{font:700 16px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--on-navy)}
+.topnav .links{display:flex;gap:6px}
+.topnav a{color:var(--on-navy);text-decoration:none;font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass)}
+.topnav a:hover{background:rgba(255,255,255,.14)}
+.topnav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.topnav a[aria-current="page"]{background:var(--white);color:var(--navy);border-color:var(--white)}
+header{padding-top:18px}
+[hidden]{display:none!important}
+.loadmsg{background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:14px 16px;color:var(--on-navy)}
+h2.sec{font-size:24px;text-transform:uppercase;letter-spacing:.04em;color:var(--on-navy)}
+.schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);text-align:center;transition:background .15s,transform .15s}
+.sc:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.sc.home{background:var(--white);border-color:var(--white)}
+.sc .open{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:10px}
+.sc .open:focus-visible{outline:3px solid var(--sky);outline-offset:4px}
+.circ{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;border:3px solid rgba(255,255,255,.85);font:800 22px/1 var(--display);letter-spacing:.02em}
+.sc.home .circ{border-color:var(--royal)}
+.sc b{font:700 19px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--on-navy)}
+.sc.home b{color:var(--navy)}
+.sc small{font:500 12px var(--mono);color:var(--on-navy-faint)}
+.sc.home small{color:var(--muted)}
+.sc .links2{display:flex;gap:6px;margin-top:2px}
+.sc .links2 a{font:700 12px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--on-navy);text-decoration:none;padding:6px 8px;border-radius:999px;border:1px solid var(--glass-line)}
+.sc .links2 a:hover{background:rgba(255,255,255,.14)}
+.sc.home .links2 a{color:var(--navy);border-color:var(--line)}
+.sc .links2 a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tagh{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--royal)}
+.notes{font-size:15px;color:var(--on-navy-muted);border-top:1px solid var(--glass-line);padding-top:22px}
+footer{font-size:13px;color:var(--on-navy-faint)}
+@media (max-width:560px){.schools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.sc{transition:none}.sc:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="topnav" aria-label="Pages"><span class="brand">BYU WBB Analytics</span><div class="links"><a href="index.html">Shot zones</a><a href="lineups.html">Lineups</a><a href="big12.html" aria-current="page">Big 12</a></div></nav>
+    <div class="eyebrow" id="meta">Big 12 Women's Basketball</div>
+    <h1>Big 12 <span>scouting</span></h1>
+    <p class="lede">Pick a school to open its shot zones and best lineups, built the same way as BYU's and updated every morning.</p>
+  </header>
+  <div class="loadmsg" id="loadmsg">Loading the conference…</div>
+  <section aria-labelledby="h-schools" style="display:flex;flex-direction:column;gap:14px">
+    <h2 class="sec" id="h-schools">Schools</h2>
+    <div class="schools" id="schools"></div>
+  </section>
+  <p class="notes" id="note">Records come from each school's completed games on ESPN this season. Circles use each school's ESPN team color, not official logos.</p>
+  <footer id="foot">Source: ESPN. Built for the BYU Basketball Stats course project.</footer>
+</div>
+<script>
+const fmtDay = s => s ? new Date(s.length > 10 ? s : s + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ink(hex){                       // white or navy text, whichever reads better on the team color
+  const h = /^[0-9a-f]{6}$/i.test(hex || '') ? hex : '0062b8';
+  const [r,g,b] = [0,2,4].map(i => parseInt(h.slice(i,i+2),16)/255).map(v => v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4);
+  return (0.2126*r + 0.7152*g + 0.0722*b) > 0.4 ? '#0f2340' : '#ffffff';
+}
+fetch('data/teams.json', {cache:'no-cache'})
+  .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(T => {
+    document.getElementById('loadmsg').hidden = true;
+    const home = T.home || 'byu';
+    const rows = [...T.teams].sort((a,b) => (a.slug===home ? -1 : b.slug===home ? 1 : a.name.localeCompare(b.name)));
+    document.getElementById('meta').textContent = `${T.conference} Women's Basketball · ${T.season} · ${rows.length} schools`;
+    document.getElementById('schools').innerHTML = rows.map(t => {
+      const q = t.slug === 'byu' ? '' : '?team=' + encodeURIComponent(t.slug), col = /^[0-9a-f]{6}$/i.test(t.color||'') ? t.color : '0062b8';
+      return `<div class="sc${t.slug===home?' home':''}">
+        ${t.slug===home ? '<span class="tagh">Home</span>' : ''}
+        <a class="open" href="index.html${q}" aria-label="${esc(t.full || t.name)}, ${esc(t.record)}: open shot zones">
+          <span class="circ" style="background:#${col};color:${ink(col)}" aria-hidden="true">${esc(t.abbr || t.name.slice(0,4).toUpperCase())}</span>
+          <b>${esc(t.name)}</b><small>${esc(t.record)} · ${t.games} games</small></a>
+        <div class="links2"><a href="index.html${q}">Shot zones</a><a href="lineups.html${q}">Lineups</a></div></div>`;
+    }).join('');
+    const upd = rows.map(t => t.updated).sort().pop();
+    if(upd) document.getElementById('foot').textContent = `Source: ESPN play-by-play, ${T.season}. Last updated ${new Date(upd).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}. Built for the BYU Basketball Stats course project.`;
+  })
+  .catch(err => { const m = document.getElementById('loadmsg'); m.textContent = "Couldn't load data/teams.json. If you just added the conference, the first update may still be running: check the Actions tab on GitHub, then refresh."; console.error(err); });
+</script>
+</body>
+</html>
