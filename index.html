@@ -143,6 +143,12 @@ header{padding-top:18px}
 .scout .watch{color:var(--cold-ink);font-weight:700}
 .stats b small{font-size:15px;color:var(--muted);font-weight:600;margin-left:4px}
 [hidden]{display:none!important}
+.rules{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.rules p{color:var(--on-navy);font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rules .tag{font-size:13px}
+.rules ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+.rules li{margin:1px 0}
+.rules li b{color:var(--on-navy)}
 .loadmsg{background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:14px 16px;color:var(--on-navy)}
 </style>
 
@@ -161,7 +167,7 @@ header{padding-top:18px}
     <div class="wtoggle" role="group" aria-label="Which games"><button type="button" data-w="season" aria-pressed="true">Season</button><button type="button" data-w="last5" aria-pressed="false">Last 5 games</button></div>
     <div class="wnote" id="wnote"></div>
   </div>
-  <div class="tagkey" id="tagkey"><b>Shooter tag</b> (a suggestion for the scouting assistant):
+  <div class="tagkey" id="tagkey"><b>Shooter tag</b> (a suggestion for the scouting assistant, from the games shown):
     <span class="tag green">Green = Shooter</span><span class="tag yellow">Yellow = Driver</span><span class="tag red">Red = Non-shooter</span><span class="tag gray">Gray = Needs more info</span></div>
   <nav class="picker" id="picker" aria-label="Choose a player"></nav>
 
@@ -172,12 +178,22 @@ header{padding-top:18px}
 
   <div class="notes">
     <div><h3>How zones are colored</h3><table class="key" id="key"></table><p class="keynote"><span class="chip none">Gray</span> means fewer than 10 attempts, too few to judge.</p></div>
-    <div><h3>Shooter tags</h3><table class="key" id="tagrules"><tbody>
-      <tr><th scope="row"><span class="tag green">Shooter</span></th><td style="white-space:normal">10+ three-point attempts and more than 35% of her shots are threes. <b>*Watch percentage</b> means she makes under 30% of them.</td></tr>
-      <tr><th scope="row"><span class="tag yellow">Driver</span></th><td style="white-space:normal">10+ three-point attempts, 35% or fewer of her shots are threes, and she makes 30% or more: a driver who can shoot.</td></tr>
-      <tr><th scope="row"><span class="tag red">Non-shooter</span></th><td style="white-space:normal">Fewer than 10 three-point attempts, or 35% or fewer threes while making under 30%.</td></tr>
-      <tr><th scope="row"><span class="tag gray">Needs more info</span></th><td style="white-space:normal">Fewer than 20 shots in the games shown, so it's too early to tag her.</td></tr>
-    </tbody></table><p class="keynote">3-point frequency = 3-point attempts ÷ all shots. Tags are a starting point for the scouting report, not a final call.</p></div>
+    <div><h3>Shooter tags</h3>
+      <div class="rules">
+        <div><p><span class="tag green">Green = Shooter</span> A real threat from three</p><ul>
+          <li>20+ threes this season (10+ in the last 5 games)</li>
+          <li><b>and</b> 35% or better from three</li>
+          <li><b>or</b> more threes than twos</li>
+          <li><b>*</b> = Watch percentage: under 30% from three</li></ul></div>
+        <div><p><span class="tag yellow">Yellow = Driver</span> Will shoot it, scores mostly inside the arc</p><ul>
+          <li>Takes enough threes to respect</li>
+          <li>Not a green or a red</li></ul></div>
+        <div><p><span class="tag red">Red = Non-shooter</span> Not a threat from three</p><ul>
+          <li>Fewer than 10 threes</li>
+          <li><b>or</b> under 30% of her shots are threes <b>and</b> under 30% from three</li></ul></div>
+        <div><p><span class="tag gray">Gray = Needs more info</span> Too early to tell</p><ul>
+          <li>Fewer than 20 shots in the games shown</li></ul></div>
+      </div></div>
     <div><h3 id="teamhead">Team FG% by zone</h3><table class="key" id="teamavg"></table></div>
     <div><h3>Data</h3><p><span id="datanote">ESPN play-by-play shot locations.</span> Locations are placed by the courtside scorer, so they are approximate; whether a shot was a two or a three comes from the official scoring. The stats update automatically every morning.</p></div>
   </div>
@@ -248,14 +264,19 @@ function grade(z, att, made){
   return fg >= good ? 'hot' : (fg < bad ? 'cold' : 'avg');
 }
 // Shooter tag: a suggestion for the scouting assistant.
+// Green: enough threes (20 for the season, 10 for the last 5) AND (makes 35%+ OR takes more threes than twos).
+// Red: fewer than 10 threes, OR under 30% of her shots are threes and she makes under 30%. Yellow: everyone in between.
+const MIN3 = wk === 'season' ? 20 : 10;
 function shooterTag(pl){
   const f3 = pl.fga ? pl.fg3a / pl.fga : 0, p3 = pl.fg3a ? pl.fg3m / pl.fg3a : 0;
   const base = {f3, p3, watch:false};
   if(pl.fga < 20) return {...base, c:'gray', word:'Needs more info', why:`Only ${pl.fga} shot${pl.fga===1?'':'s'} in these games, too few to tag.`};
-  const line = `${Math.round(f3*100)}% of her shots are threes (${pl.fg3a} of ${pl.fga})` + (pl.fg3a ? `, makes ${fmtp(p3)}` : '');
-  if(pl.fg3a >= 10 && f3 > 0.35) return {...base, c:'green', word:'Shooter', watch: p3 < 0.30, why: line + '.'};
-  if(pl.fg3a >= 10 && p3 >= 0.30) return {...base, c:'yellow', word:'Driver', why: line + ': a driver who can shoot.'};
-  return {...base, c:'red', word:'Non-shooter', why: pl.fg3a < 10 ? `Only ${pl.fg3a} three-point attempt${pl.fg3a===1?'':'s'} (${Math.round(f3*100)}% of her shots).` : line + '.'};
+  const line = `${pl.fg3m}/${pl.fg3a} from three (${fmtp(p3)}); ${Math.round(f3*100)}% of her shots are threes`;
+  if(pl.fg3a >= MIN3 && p3 >= 0.35) return {...base, c:'green', word:'Shooter', why: line + '. She makes 35% or better.'};
+  if(pl.fg3a >= MIN3 && pl.fg3a > pl.fg2a) return {...base, c:'green', word:'Shooter', watch: p3 < 0.30, why: line + '. She takes more threes than twos.'};
+  if(pl.fg3a < 10) return {...base, c:'red', word:'Non-shooter', why: `Only ${pl.fg3a} three-point attempt${pl.fg3a===1?'':'s'} in these games.`};
+  if(f3 < 0.30 && p3 < 0.30) return {...base, c:'red', word:'Non-shooter', why: line + '. She rarely shoots threes and makes under 30%.'};
+  return {...base, c:'yellow', word:'Driver', why: line + '. She will shoot it, but most of her shots are inside the arc.'};
 }
 DATA.players.forEach(pl => { pl.tag = shooterTag(pl); });
 const FILL = {hot:'var(--hot)', avg:'var(--avg)', cold:'var(--cold)', none:'var(--none)'};

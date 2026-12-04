@@ -37,9 +37,9 @@ Each player gets a suggested tag for the scouting assistant, worked out from the
 
 | Tag | Rule |
 |---|---|
-| Green = Shooter | 10+ 3PA and 3-point frequency above 35%. If she makes under 30%, the tag gets an asterisk: *Watch percentage |
-| Yellow = Driver | 10+ 3PA, frequency 35% or lower, and 3P% of 30% or higher |
-| Red = Non-shooter | Fewer than 10 3PA, or frequency 35% or lower with 3P% under 30% |
+| Green = Shooter | 20+ 3PA for the season (10+ for the last 5) and either 3P% of 35%+ or more threes than twos. *Watch percentage = under 30% |
+| Yellow = Driver | Everyone who isn't green, red or gray: takes enough threes to respect, but scores mostly inside the arc |
+| Red = Non-shooter | Fewer than 10 3PA, or under 30% of her shots are threes and she makes under 30% |
 | Gray = Needs more info | Fewer than 20 shots in the games shown (checked first) |
 
 To change the cutoffs, edit `shooterTag` in `index.html`. "Last 5 games" is set by `recent_games` in `config.json`.
